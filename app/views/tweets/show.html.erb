@@ -1,0 +1,100 @@
+<h1>GeekTwitter</h1>
+<h3>Tweet詳細</h3>
+<div class="tweet">
+  <p><%= @tweet.body %></p>
+  <p><%= @tweet.created_at %></p>
+</div>
+
+<div class="comment-wrapper">
+  <p>コメント一覧</p>
+  <% @comments.each do |c| %>
+    <div>
+      <%= c.user.email unless c.user.blank? %>
+      <br>
+      <%= c.content %>
+    </div>
+      <br>
+  <% end %>
+
+<!-- 投票ボタン付きフォーム -->
+<% if user_signed_in? %>
+  <%= form_with(model: [@tweet, @comment], local: true, id: "commentForm") do |f| %>
+    <div>
+      <p>好きな巻数を投票</p>
+      <div id="volume-buttons">
+        <% (1..12).each do |volume| %>
+          <button type="button" class="vote-button" data-volume="<%= volume %>">
+            <%= volume %>巻
+          </button>
+        <% end %>
+      </div>
+      <%= f.hidden_field :vote_volume, id: "selectedVolume" %>
+    </div>
+
+    <div>
+      <%= f.label :content, "コメント" %>
+      <%= f.text_area :content %>
+    </div>
+
+    <%= button_tag type: "submit" do %>
+      <i class="far fa-comments"></i> コメントする
+    <% end %>
+  <% end %>
+<% end %>
+
+<!-- グラフ表示用のキャンバス -->
+<canvas id="voteChart"></canvas>
+
+<!-- Chart.js の読み込み -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // 投票ボタン -> hidden_field に値を入れる
+  document.addEventListener("DOMContentLoaded", function() {
+    const buttons = document.querySelectorAll(".vote-button");
+    const hiddenInput = document.getElementById("selectedVolume");
+
+    buttons.forEach(button => {
+      button.addEventListener("click", function() {
+        buttons.forEach(btn => btn.classList.remove("selected"));
+        this.classList.add("selected");
+        hiddenInput.value = this.dataset.volume;
+      });
+    });
+  });
+
+  // グラフ描画用のコード
+  document.addEventListener("DOMContentLoaded", function() {
+    // コントローラで作成した集計結果を JS のオブジェクトに変換
+    var voteData = <%= raw @vote_results.to_json %>;
+    
+    var ctx = document.getElementById('voteChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: Object.keys(voteData).map(v => v + "巻"),
+        datasets: [{
+          label: '投票数',
+          data: Object.values(voteData),
+          backgroundColor: 'rgba(75, 192, 192, 0.2)',
+          borderColor: 'rgba(75, 192, 192, 1)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  });
+</script>
+
+
+
+
+
+
+
+
+<%= link_to "Tweet一覧に戻る", tweets_path %>
