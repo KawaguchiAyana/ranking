@@ -23,9 +23,8 @@
       <p>好きな巻数を投票</p>
       <div id="volume-buttons">
         <% (1..12).each do |volume| %>
-          <button type="button" class="vote-button" data-volume="<%= volume %>">
-            <%= volume %>巻
-          </button>
+              <input type="checkbox" id="volume-<%= volume %>" name="vote_volumes[]" value="<%= volume %>" class="hidden-checkbox">
+              <label for="volume-<%= volume %>" class="vote-button"><%= volume %>巻</label>
         <% end %>
       </div>
       <%= f.hidden_field :vote_volume, id: "selectedVolume" %>
